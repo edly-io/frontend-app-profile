@@ -1,17 +1,14 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
-  Dropdown,
-  IconButton,
-  Icon,
-  Tooltip,
-  OverlayTrigger,
+  Dropdown, IconButton, Icon, Tooltip,
 } from '@openedx/paragon';
 import { FormattedMessage, useIntl } from '@edx/frontend-platform/i18n';
 
 import { PhotoCamera } from '@openedx/paragon/icons';
 import { ReactComponent as DefaultAvatar } from '../assets/avatar.svg';
 import messages from './ProfileAvatar.messages';
+import DismissibleOverlay from './elements/DismissibleOverlay';
 
 const ProfileAvatar = ({
   src,
@@ -61,7 +58,7 @@ const ProfileAvatar = ({
     return (
       <div className="profile-avatar-button">
         <Dropdown>
-          <OverlayTrigger
+          <DismissibleOverlay
             key="top"
             placement="top"
             overlay={(
@@ -89,7 +86,7 @@ const ProfileAvatar = ({
               variant="primary"
               className="shadow-sm"
             />
-          </OverlayTrigger>
+          </DismissibleOverlay>
           <Dropdown.Menu className="min-width-179px p-0 m-0">
             <Dropdown.Item type="button" onClick={onClickUpload}>
               <FormattedMessage

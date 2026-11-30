@@ -4,7 +4,7 @@ import React, {
 import PropTypes from 'prop-types';
 import { getAuthenticatedHttpClient } from '@edx/frontend-platform/auth';
 import {
-  Alert, Button, Card, Form, Nav,
+  Alert, Button, Card, Form, Nav, TabContainer, TabContent, TabPane,
 } from '@openedx/paragon';
 
 import { getBiodataEndpointUrl } from '../biodata/apiConfig';
@@ -32,25 +32,25 @@ const formatRoles = roles => (Array.isArray(roles) ? roles.map(role => ROLE_LABE
 
 const normalizeValue = value => (typeof value === 'string' ? value.trim() : value);
 
-const getPakistanMobileSubscriber = (value) => {
-  let digits = String(value || '').replace(/\D/g, '');
-  if (digits.startsWith('92')) { digits = digits.slice(2); }
-  if (digits.startsWith('0')) { digits = digits.slice(1); }
-  if (digits && digits[0] !== '3') { digits = ''; }
-  return digits.slice(0, 10);
-};
+// Mobile numbers are kept exactly as typed so an invalid entry is reported, not
+// silently rewritten (which used to clear the stored number on save).
+const PAKISTAN_MOBILE_PATTERN = /^(?:\+92|0092|92|0)?(3\d{9})$/;
+const MOBILE_FORMAT_EXAMPLE = '+923001234567';
 
-const formatPakistanMobileValue = value => `+92${getPakistanMobileSubscriber(value)}`;
+const compactPhone = value => String(value || '').replace(/[\s-]/g, '');
+
+const isEmptyPakistanMobile = value => ['', '+', '+92'].includes(compactPhone(value));
+
+const getPakistanMobileSubscriber = value => (compactPhone(value).match(PAKISTAN_MOBILE_PATTERN) || [])[1] || '';
 
 const normalizePakistanMobilePayload = (value) => {
   const subscriber = getPakistanMobileSubscriber(value);
   return subscriber ? `+92${subscriber}` : '';
 };
 
-const isValidOptionalPakistanMobile = (value) => {
-  const subscriber = getPakistanMobileSubscriber(value);
-  return !subscriber || /^3\d{9}$/.test(subscriber);
-};
+const isValidOptionalPakistanMobile = value => (
+  isEmptyPakistanMobile(value) || Boolean(getPakistanMobileSubscriber(value))
+);
 
 const getApiErrorMessage = (error, fallback) => {
   const data = error?.response?.data;
@@ -261,7 +261,7 @@ EditableCard.defaultProps = {
 };
 
 const TextInput = ({
-  label, value, onChange, type, readOnly, as, inputKind, name, error, autoComplete,
+  label, value, onChange, type, readOnly, as, inputKind, name, error, autoComplete, hint,
 }) => (
   <Form.Group
     className="col-md-6 col-lg-4 mb-4"
@@ -275,14 +275,16 @@ const TextInput = ({
       autoComplete={autoComplete || undefined}
       aria-invalid={!!error}
       type={inputKind === 'pakistan-mobile' ? 'text' : type}
-      value={inputKind === 'pakistan-mobile' ? formatPakistanMobileValue(value) : value || ''}
+      value={value || ''}
+      placeholder={inputKind === 'pakistan-mobile' ? MOBILE_FORMAT_EXAMPLE : undefined}
       readOnly={readOnly}
       style={readOnly ? readOnlyFieldStyle : undefined}
       rows={as === 'textarea' ? 3 : undefined}
-      inputMode={inputKind === 'pakistan-mobile' ? 'numeric' : undefined}
-      maxLength={inputKind === 'pakistan-mobile' ? 13 : undefined}
-      onChange={event => onChange(inputKind === 'pakistan-mobile' ? formatPakistanMobileValue(event.target.value) : event.target.value)}
+      inputMode={inputKind === 'pakistan-mobile' ? 'tel' : undefined}
+      maxLength={inputKind === 'pakistan-mobile' ? 16 : undefined}
+      onChange={event => onChange(event.target.value)}
     />
+    {hint && <Form.Text muted>{hint}</Form.Text>}
     {error && <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>}
   </Form.Group>
 );
@@ -298,6 +300,7 @@ TextInput.propTypes = {
   name: PropTypes.string,
   error: PropTypes.string,
   autoComplete: PropTypes.string,
+  hint: PropTypes.string,
 };
 
 TextInput.defaultProps = {
@@ -310,6 +313,7 @@ TextInput.defaultProps = {
   name: '',
   error: '',
   autoComplete: '',
+  hint: '',
 };
 
 const BaseProfilePanel = ({
@@ -347,10 +351,10 @@ const BaseProfilePanel = ({
   const handleSave = async () => {
     const validationErrors = {};
     if (!isValidOptionalPakistanMobile(formValue.mobile)) {
-      validationErrors.mobile = 'Mobile must start with 3 and contain 10 digits after +92.';
+      validationErrors.mobile = `Enter a mobile number in the format ${MOBILE_FORMAT_EXAMPLE}.`;
     }
     if (!isValidOptionalPakistanMobile(formValue.emergency_contact_phone)) {
-      validationErrors.emergency_contact_phone = 'Emergency phone must start with 3 and contain 10 digits after +92.';
+      validationErrors.emergency_contact_phone = `Enter the emergency phone number in the format ${MOBILE_FORMAT_EXAMPLE}.`;
     }
     if (Object.keys(validationErrors).length) {
       showFieldErrors(validationErrors);
@@ -401,11 +405,11 @@ const BaseProfilePanel = ({
         <div className="row">
           <TextInput label="Full Name" name="full_name" error={fieldErrors.full_name} autoComplete="name" value={formValue.full_name} onChange={value => setField('full_name', value)} />
           <TextInput label="Email" value={formValue.email} autoComplete="email" readOnly />
-          <TextInput label="Mobile" name="mobile" error={fieldErrors.mobile} autoComplete="tel" value={formValue.mobile} inputKind="pakistan-mobile" onChange={value => setField('mobile', value)} />
+          <TextInput label="Mobile" name="mobile" error={fieldErrors.mobile} autoComplete="tel" value={formValue.mobile} inputKind="pakistan-mobile" hint={`Format: ${MOBILE_FORMAT_EXAMPLE}`} onChange={value => setField('mobile', value)} />
           <TextInput label="CNIC" value={formValue.cnic} readOnly />
           <TextInput label="Field Organisation" name="field_organisation" error={fieldErrors.field_organisation} autoComplete="organization" value={formValue.field_organisation} onChange={value => setField('field_organisation', value)} />
           <TextInput label="Emergency Contact" name="emergency_contact_name" error={fieldErrors.emergency_contact_name} value={formValue.emergency_contact_name} onChange={value => setField('emergency_contact_name', value)} />
-          <TextInput label="Emergency Phone" name="emergency_contact_phone" error={fieldErrors.emergency_contact_phone} value={formValue.emergency_contact_phone} inputKind="pakistan-mobile" onChange={value => setField('emergency_contact_phone', value)} />
+          <TextInput label="Emergency Phone" name="emergency_contact_phone" error={fieldErrors.emergency_contact_phone} value={formValue.emergency_contact_phone} inputKind="pakistan-mobile" hint={`Format: ${MOBILE_FORMAT_EXAMPLE}`} onChange={value => setField('emergency_contact_phone', value)} />
           <TextInput label="Education Degree" name="education_degree" error={fieldErrors.education_degree} value={formValue.education_degree} onChange={value => setField('education_degree', value)} />
           <TextInput label="Education Institute" name="education_institute" error={fieldErrors.education_institute} value={formValue.education_institute} onChange={value => setField('education_institute', value)} />
           <TextInput label="Education Year" name="education_year" error={fieldErrors.education_year} type="number" value={formValue.education_year} onChange={value => setField('education_year', value)} />
@@ -662,6 +666,17 @@ RequestStatusBadge.propTypes = {
   status: PropTypes.string.isRequired,
 };
 
+const NO_EDIT_REQUEST_MESSAGE = 'You have not submitted an edit request yet.';
+
+// One status region carries both the loading message and the result, so screen
+// readers hear what Refresh found and not only that it started.
+const getRequestStatusMessage = (isLoading, latestRequest) => {
+  if (isLoading) { return 'Loading request...'; }
+  if (!latestRequest) { return NO_EDIT_REQUEST_MESSAGE; }
+  const status = String(latestRequest.status || '').replace(/_/g, ' ').toLowerCase();
+  return `Your latest edit request is ${status}.`;
+};
+
 const EditRequestPanel = () => {
   const [latestRequest, setLatestRequest] = useState(null);
   const [message, setMessage] = useState('');
@@ -742,9 +757,10 @@ const EditRequestPanel = () => {
             {successMessage}
           </Alert>
         )}
+        <div role="status" className="sr-only">{getRequestStatusMessage(isLoading, latestRequest)}</div>
         {(() => {
           if (isLoading) {
-            return <div className="text-muted" role="status">Loading request...</div>;
+            return <div className="text-muted" aria-hidden="true">Loading request...</div>;
           }
 
           if (latestRequest) {
@@ -764,7 +780,7 @@ const EditRequestPanel = () => {
             );
           }
 
-          return <div className="text-muted mb-4">You have not submitted an edit request yet.</div>;
+          return <div className="text-muted mb-4">{NO_EDIT_REQUEST_MESSAGE}</div>;
         })()}
 
         {isPending ? (
@@ -856,43 +872,59 @@ const FbrProfileTabs = ({
     return null;
   }
 
+  const renderPanel = (tabId) => {
+    switch (tabId) {
+      case 'profile':
+        return <BaseProfilePanel profile={profile} onProfileUpdated={onProfileUpdated} />;
+      case 'trainee':
+        return (
+          <TraineeProfilePanel
+            profile={profile}
+            traineeProfile={profile.trainee_profile}
+            batches={batches}
+            onProfileUpdated={onProfileUpdated}
+          />
+        );
+      case 'instructor':
+        return (
+          <InstructorProfilePanel
+            profile={profile}
+            instructorProfile={profile.instructor_profile}
+            onProfileUpdated={onProfileUpdated}
+          />
+        );
+      case 'stp-biodata':
+        return <BiodataProfileSections />;
+      case 'edit-request':
+        return <EditRequestPanel />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div>
-      <Nav variant="tabs" className="mb-4">
+    <TabContainer
+      id="fbr-profile-tabs"
+      activeKey={safeActiveTab}
+      onSelect={setActiveTab}
+      mountOnEnter
+      unmountOnExit
+    >
+      <Nav variant="tabs" role="tablist" aria-label="Profile sections" className="fbr-profile-tabs mb-4">
         {tabs.map(tab => (
-          <Nav.Item key={tab.id}>
-            <Nav.Link
-              active={safeActiveTab === tab.id}
-              aria-current={safeActiveTab === tab.id ? 'true' : undefined}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </Nav.Link>
-          </Nav.Item>
+          <Nav.Link key={tab.id} as="button" type="button" eventKey={tab.id}>
+            {tab.label}
+          </Nav.Link>
         ))}
       </Nav>
-
-      {safeActiveTab === 'profile' && (
-        <BaseProfilePanel profile={profile} onProfileUpdated={onProfileUpdated} />
-      )}
-      {safeActiveTab === 'trainee' && profile.trainee_profile && (
-        <TraineeProfilePanel
-          profile={profile}
-          traineeProfile={profile.trainee_profile}
-          batches={batches}
-          onProfileUpdated={onProfileUpdated}
-        />
-      )}
-      {safeActiveTab === 'instructor' && profile.instructor_profile && (
-        <InstructorProfilePanel
-          profile={profile}
-          instructorProfile={profile.instructor_profile}
-          onProfileUpdated={onProfileUpdated}
-        />
-      )}
-      {safeActiveTab === 'stp-biodata' && showStpBiodataForm && <BiodataProfileSections />}
-      {safeActiveTab === 'edit-request' && <EditRequestPanel />}
-    </div>
+      <TabContent>
+        {tabs.map(tab => (
+          <TabPane key={tab.id} eventKey={tab.id}>
+            {renderPanel(tab.id)}
+          </TabPane>
+        ))}
+      </TabContent>
+    </TabContainer>
   );
 };
 

@@ -1,13 +1,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
-  Button, OverlayTrigger, Tooltip,
+  Button, Tooltip,
 } from '@openedx/paragon';
 import {
   DeleteOutline, EditOutline, Preview, UploadFile,
 } from '@openedx/paragon/icons';
 
 import { getFilePreview } from './utils';
+import DismissibleOverlay from '../forms/elements/DismissibleOverlay';
 
 function renderTooltip(label, id) {
   return (
@@ -25,7 +26,7 @@ const FileIconButton = ({
   onClick,
   href,
 }) => (
-  <OverlayTrigger
+  <DismissibleOverlay
     placement="top"
     overlay={renderTooltip(label, `biodata-file-action-${label.toLowerCase().replace(/\s+/g, '-')}`)}
   >
@@ -48,7 +49,7 @@ const FileIconButton = ({
     >
       <IconComponent aria-hidden focusable="false" />
     </Button>
-  </OverlayTrigger>
+  </DismissibleOverlay>
 );
 
 const BiodataFileActions = ({

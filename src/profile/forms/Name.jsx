@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { useIntl } from '@edx/frontend-platform/i18n';
 
 import { InfoOutline } from '@openedx/paragon/icons';
-import { Hyperlink, OverlayTrigger, Tooltip } from '@openedx/paragon';
+import { Hyperlink, Tooltip } from '@openedx/paragon';
 import messages from './Name.messages';
 
 import FormControls from './elements/FormControls';
@@ -19,6 +19,7 @@ import {
   useHandleSubmit,
   useIsVisibilityEnabled,
 } from '../data/hooks';
+import DismissibleOverlay from './elements/DismissibleOverlay';
 
 const Name = ({
   formId,
@@ -53,7 +54,7 @@ const Name = ({
                   <p data-hj-suppress className="h5 font-weight-bold m-0">
                     {intl.formatMessage(messages['profile.name.full.name'])}
                   </p>
-                  <OverlayTrigger
+                  <DismissibleOverlay
                     key="top"
                     placement="top"
                     overlay={(
@@ -65,7 +66,7 @@ const Name = ({
                             )}
                   >
                     <InfoOutline className="m-0 info-icon" />
-                  </OverlayTrigger>
+                  </DismissibleOverlay>
                 </div>
                 <EditableItemHeader content={name} />
                 <h4 className="font-weight-normal">
@@ -90,7 +91,7 @@ const Name = ({
               <p data-hj-suppress className="h5 font-weight-bold m-0">
                 {intl.formatMessage(messages['profile.name.full.name'])}
               </p>
-              <OverlayTrigger
+              <DismissibleOverlay
                 key="top"
                 placement="top"
                 overlay={(
@@ -102,7 +103,7 @@ const Name = ({
                           )}
               >
                 <InfoOutline className="m-0 info-icon" />
-              </OverlayTrigger>
+              </DismissibleOverlay>
             </div>
             <EditableItemHeader
               content={name}
@@ -119,7 +120,7 @@ const Name = ({
               <p data-hj-suppress className="h5 font-weight-bold m-0">
                 {intl.formatMessage(messages['profile.name.full.name'])}
               </p>
-              <OverlayTrigger
+              <DismissibleOverlay
                 key="top"
                 placement="top"
                 overlay={(
@@ -131,7 +132,7 @@ const Name = ({
                           )}
               >
                 <InfoOutline className="m-0 info-icon" />
-              </OverlayTrigger>
+              </DismissibleOverlay>
             </div>
             <EmptyContent onClick={handleOpen}>
               {intl.formatMessage(messages['profile.name.empty'])}
@@ -144,7 +145,7 @@ const Name = ({
               <p data-hj-suppress className="h5 font-weight-bold m-0">
                 {intl.formatMessage(messages['profile.name.full.name'])}
               </p>
-              <OverlayTrigger
+              <DismissibleOverlay
                 key="top"
                 placement="top"
                 overlay={(
@@ -156,7 +157,7 @@ const Name = ({
                           )}
               >
                 <InfoOutline className="m-0 info-icon" />
-              </OverlayTrigger>
+              </DismissibleOverlay>
             </div>
             <EditableItemHeader content={name} />
           </>
