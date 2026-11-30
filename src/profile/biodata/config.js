@@ -126,17 +126,23 @@ export const BIODATA_SECTIONS = [
     helperText: 'Addresses, phones, and email details.',
     fields: [
       {
-        fieldName: 'permanent_residential_address', label: 'Permanent residential address', type: PROFILE_FIELD_TYPES.TEXTAREA, placeholder: 'Enter permanent residential address',
+        fieldName: 'permanent_residential_address', autoComplete: 'section-permanent street-address', label: 'Permanent residential address', type: PROFILE_FIELD_TYPES.TEXTAREA, placeholder: 'Enter permanent residential address',
       },
-      { fieldName: 'permanent_phone_number', label: 'Permanent phone number', placeholder: 'Enter permanent phone number' },
       {
-        fieldName: 'present_residential_address', label: 'Present residential address', type: PROFILE_FIELD_TYPES.TEXTAREA, placeholder: 'Enter present residential address',
+        fieldName: 'permanent_phone_number', autoComplete: 'section-permanent tel', label: 'Permanent phone number', placeholder: 'Enter permanent phone number',
       },
-      { fieldName: 'present_phone_number', label: 'Present phone number', placeholder: 'Enter present phone number' },
       {
-        fieldName: 'contact_address_lahore', label: 'Contact address at Lahore', type: PROFILE_FIELD_TYPES.TEXTAREA, placeholder: 'Enter Lahore contact address',
+        fieldName: 'present_residential_address', autoComplete: 'section-present street-address', label: 'Present residential address', type: PROFILE_FIELD_TYPES.TEXTAREA, placeholder: 'Enter present residential address',
       },
-      { fieldName: 'lahore_phone_number', label: 'Lahore phone number', placeholder: 'Enter Lahore phone number' },
+      {
+        fieldName: 'present_phone_number', autoComplete: 'section-present tel', label: 'Present phone number', placeholder: 'Enter present phone number',
+      },
+      {
+        fieldName: 'contact_address_lahore', autoComplete: 'section-lahore street-address', label: 'Contact address at Lahore', type: PROFILE_FIELD_TYPES.TEXTAREA, placeholder: 'Enter Lahore contact address',
+      },
+      {
+        fieldName: 'lahore_phone_number', autoComplete: 'section-lahore tel', label: 'Lahore phone number', placeholder: 'Enter Lahore phone number',
+      },
       {
         fieldName: 'mobile_number', autoComplete: 'tel', label: 'Mobile number', placeholder: 'Enter mobile number',
       },

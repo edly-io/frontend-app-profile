@@ -2,13 +2,14 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { EditOutline } from '@openedx/paragon/icons';
 import { useIntl } from '@edx/frontend-platform/i18n';
-import { Button, OverlayTrigger, Tooltip } from '@openedx/paragon';
+import { Button, Tooltip } from '@openedx/paragon';
 import messages from './EditButton.messages';
+import DismissibleOverlay from './DismissibleOverlay';
 
 const EditButton = ({ onClick, className = null, style = null }) => {
   const intl = useIntl();
   return (
-    <OverlayTrigger
+    <DismissibleOverlay
       key="top"
       placement="top"
       overlay={(
@@ -28,7 +29,7 @@ const EditButton = ({ onClick, className = null, style = null }) => {
       >
         <EditOutline className="text-gray-700" />
       </Button>
-    </OverlayTrigger>
+    </DismissibleOverlay>
   );
 };
 
