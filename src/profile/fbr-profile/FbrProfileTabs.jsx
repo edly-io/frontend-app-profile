@@ -3,12 +3,15 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import { getAuthenticatedHttpClient } from '@edx/frontend-platform/auth';
+import { useIntl } from '@edx/frontend-platform/i18n';
 import {
   Alert, Button, Card, Form, Nav, TabContainer, TabContent, TabPane,
 } from '@openedx/paragon';
 
 import { getBiodataEndpointUrl } from '../biodata/apiConfig';
 import BiodataProfileSections from '../biodata/BiodataProfileSections';
+import TrainingsPanel from './TrainingsPanel';
+import trainingsMessages from './TrainingsPanel.messages';
 
 const TRAINEE_TYPE_LABELS = {
   stp: 'STP',
@@ -818,6 +821,7 @@ const EditRequestPanel = () => {
 const FbrProfileTabs = ({
   profile, showStpBiodataForm, requiresStpBiodataCompletion, onProfileUpdated,
 }) => {
+  const intl = useIntl();
   const [batches, setBatches] = useState([]);
 
   useEffect(() => {
@@ -850,8 +854,9 @@ const FbrProfileTabs = ({
       nextTabs.push({ id: 'stp-biodata', label: 'STP Biodata Form' });
     }
     nextTabs.push({ id: 'edit-request', label: 'Edit Request' });
+    nextTabs.push({ id: 'trainings', label: intl.formatMessage(trainingsMessages.tabLabel) });
     return nextTabs;
-  }, [profile, showStpBiodataForm]);
+  }, [profile, showStpBiodataForm, intl]);
 
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || 'profile');
   const safeActiveTab = tabs.some(tab => tab.id === activeTab) ? activeTab : tabs[0]?.id;
@@ -897,6 +902,8 @@ const FbrProfileTabs = ({
         return <BiodataProfileSections />;
       case 'edit-request':
         return <EditRequestPanel />;
+      case 'trainings':
+        return <TrainingsPanel />;
       default:
         return null;
     }
